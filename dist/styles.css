@@ -8,3 +8,50 @@
 @media(max-width:580px){.container,.nav-container{padding-left:22px;padding-right:22px}.nav-container{height:70px}.site-header{background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(12px)}.nav-links{display:none;position:absolute;top:70px;left:0;right:0;background:var(--bg);padding:15px 22px 25px;border-bottom:1px solid var(--line);box-shadow:0 12px 20px #00000008}.nav-links.open{display:flex;align-items:stretch;gap:5px;flex-direction:column}.nav-link{font-size:13px;padding:10px 0;width:fit-content}.journey-menu{display:none!important}.nav-actions{gap:10px}.menu-toggle{display:block}.theme-toggle{width:35px;height:35px}.hero{padding-top:70px}.hero-content{padding-top:44px}.hero .eyebrow{font-size:11px;margin-bottom:21px}.hero h1{font-size:clamp(2.8rem,11.2vw,3.6rem);margin-bottom:23px}.hero-lede{font-size:15px;line-height:1.85;margin-bottom:27px;max-width:95%}.button{font-size:12px;min-height:44px;padding:10px 21px}.socials{margin-top:24px}.socials a{width:37px;height:37px}.engineering-card{width:calc(100% - 44px);margin-top:18px}.art-header{height:45px;padding:0 20px;font-size:10px}.art-header>.icon{height:15px;width:15px}.art-main{padding:24px 22px 20px}.art-caption{font-size:8px}.art-headline{font-size:40px;margin:20px 0}.pipeline{margin:20px 0 0;padding:14px 16px;min-height:0}.thread{font-size:11px;height:29px}.thread i{max-width:40px}.thread span{font-size:9px}.render-thread{font-size:11px;padding-top:14px}.art-footer{margin-top:23px}.art-footer>span:first-child{font-size:8px}.art-monogram{font-size:39px}.art-bottom{font-size:8px;padding:14px 20px}.hero-blob{height:44%}.hero-blob.front{height:41%}.section.paneled{padding:12px 0}.paneled>.container{padding:0 14px}.panel{padding:32px 23px;border-radius:19px}.panel>.eyebrow,.section-heading-row .eyebrow{font-size:10px;margin-bottom:12px}.panel h2{font-size:31px;letter-spacing:-.04em;line-height:1.2}.section-rule{margin-bottom:27px;width:36px;height:2px}.about-text .claim{font-size:23px}.about-text p{font-size:14px}.about-grid{gap:20px}.stat{padding:15px 10px}.stat strong{font-size:28px}.stat span{font-size:10px;line-height:1.5}.stat:last-of-type{padding:15px 10px}.stat:last-of-type strong{font-size:24px;line-height:1.35}.stat-note{font-size:9px}.approach{margin-top:25px;padding-top:25px}.approach h3{font-size:22px}.approach-grid{grid-template-columns:1fr 1fr;gap:21px}.approach-grid span{font-size:13px}.approach-grid p{font-size:12px}.stack-label{font-size:10px}.chips{gap:6px}.chips>span{font-size:11px;padding:4px 9px}.skills-details summary{font-size:12px}.skills-grid{grid-template-columns:1fr;gap:15px}.skills-grid h4{font-size:13px}.skills-grid p{font-size:12px}.journey-grid{gap:30px}.column-heading{font-size:16px;margin-bottom:25px}.timeline{padding-left:19px}.timeline-item:before{left:-24px}.timeline-item h4{font-size:17px}.timeline-item li{font-size:12px}.organization{font-size:13px}.period{font-size:10px}.organization span{font-size:10px}.current-label{font-size:9px;margin-left:3px}.journey-grid aside{gap:12px}.education-heading{margin-bottom:10px}.education-card{padding:16px 12px}.education-card h4{font-size:14px}.education-card>p:not(.period){font-size:11px;line-height:1.6}.education-card .period{font-size:8px;white-space:nowrap}.school-mark{width:36px;height:36px;font-size:21px;margin-top:14px}.school-mark.mumbai{font-size:13px}.grade{font-size:9px;padding:3px 6px;white-space:nowrap}.achievement h4{font-size:13px}.achievement p{font-size:10px}.achievement-icon{font-size:23px}.resume-link{font-size:10px;padding:10px 7px;gap:5px}.resume-link .icon{width:14px;height:14px}.section-heading-row{display:block}.github-profile{margin-top:18px;font-size:11px}.github-profile .icon{width:15px;height:15px}.section-intro{font-size:13px;line-height:1.75;margin:18px 0}.project-filters{gap:5px;margin:22px 0}.filter{font-size:10px;padding:7px 12px}.projects-grid{grid-template-columns:1fr;gap:20px}.project-visual{height:190px}.project-body{padding:22px}.project-body h3{font-size:25px}.project-body>p{min-height:0;font-size:13px}.visual-label{font-size:8px}.project-category{font-size:9px}.benchmark-note{font-size:10px;line-height:1.8}.contact-section{padding:65px 0 50px}.contact-section h2{font-size:38px}.contact-section .eyebrow{font-size:10px}.contact-section>.container>p:not(.eyebrow){font-size:13px}.desktop-break{display:none}.contact-email{font-size:22px}.contact-socials{font-size:11px;gap:17px}.site-footer{padding-top:22px;padding-bottom:22px;flex-wrap:wrap;gap:14px}.site-footer>.logo{font-size:22px}.site-footer p{font-size:9px;order:3;width:100%;text-align:center}.site-footer>a:last-child{margin-left:auto;font-size:10px}.dialog-inner{padding:30px 23px}.dialog-inner h2{font-size:27px}.dialog-inner .eyebrow{font-size:9px}.dialog-inner>p:not(.eyebrow){font-size:13px}.dialog-inner ul{font-size:12px}#dialog-metrics{gap:7px}#dialog-metrics>div{min-width:85px;padding:12px 9px}#dialog-metrics strong{font-size:23px}#dialog-metrics span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{.site-header,.hero-blob,.engineering-card,.hero-buttons,.socials,.project-filters,.contact-actions,.site-footer,.project-footer{display:none}.hero{height:auto;min-height:0;padding:0}.hero-content{max-width:100%;padding:20px 0}.container{max-width:none;padding:0}.panel{box-shadow:none;border-radius:0;padding:25px;border-color:#ddd}.section.paneled{padding:5px 0}body{color:#222;background:white}.project-visual{height:120px}a{color:#222}}
+
+/* Personal portrait, framed to match the reference portfolio. */
+.hero-photo {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  width: 36%;
+  max-width: 650px;
+  max-height: 78%;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 28px 0 0 28px;
+  box-shadow: -30px 0 70px #1c1a1540;
+  background: var(--bg-2);
+}
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+@media (max-width: 1100px) {
+  .hero-photo { width: 39%; }
+}
+@media (max-width: 800px) {
+  .hero-photo {
+    position: relative;
+    order: 2;
+    align-self: center;
+    right: auto;
+    bottom: auto;
+    width: calc(100% - 80px);
+    max-width: 550px;
+    max-height: none;
+    margin-top: 25px;
+    border-radius: 24px 24px 0 0;
+  }
+}
+@media (max-width: 580px) {
+  .hero-photo { width: calc(100% - 44px); margin-top: 18px; }
+}
+@media print {
+  .hero-photo { display: none; }
+}

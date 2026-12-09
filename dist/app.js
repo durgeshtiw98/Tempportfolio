@@ -72,7 +72,7 @@ const projects = {
       'Three time-to-collision estimators, optional LiDAR fusion, ego-motion compensation, and graded warnings.',
       'Deterministic replay across 100,000 synthetic scenarios and 1.2 million frames, with C++ / Python parity checks and sanitizer runs.',
       'ROS 2 nodes and rosbag replay adapters, plus a Waymo Open Dataset Perception v2 Parquet reader for camera images and bounding boxes, tested on artificial fixtures.'
-    ], stack: ['C++17', 'Python', 'ROS 2', 'ctypes', 'Sensor fusion'], github: 'https://github.com/durgeshtiw98/Sidewatch'
+    ], stack: ['C++17', 'Python', 'ROS 2', 'ctypes', 'Sensor fusion'], github: 'https://github.com/codemonk33/Sidewatch'
   },
   orders: {
     title: 'Lock-Free Order Processing', category: 'Concurrency · Low latency',
@@ -82,7 +82,7 @@ const projects = {
       'Lock-free single-producer / single-consumer ring buffers with acquire and release atomics.',
       'A lock-free memory pool with version tags to prevent the ABA problem, and zero hot-path heap allocations.',
       'Latency tracking from P50 through P999 in an HDR histogram. Figures are simulator benchmarks on the historical replay workload; they do not represent end-to-end exchange execution latency.'
-    ], stack: ['C++17', 'Linux', 'Atomics', 'SPSC ring buffers', 'HDR histogram'], github: 'https://github.com/durgeshtiw98/low_latency_trading_system'
+    ], stack: ['C++17', 'Linux', 'Atomics', 'SPSC ring buffers', 'HDR histogram']
   },
   cuda: {
     title: 'CUDA Motion Estimation', category: 'GPU computing · Computer vision',

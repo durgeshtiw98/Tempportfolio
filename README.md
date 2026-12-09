@@ -22,7 +22,7 @@ From this directory, run `python3 -m http.server 8000 --directory dist` and visi
 - `dist/resume.html`: printable résumé source
 - `dist/Durgesh-Tiwari-Resume.pdf`: downloadable résumé
 
-GitHub links are included for the confirmed Sidewatch and low_latency_trading_system repositories. The CUDA and ONNX project dialogs provide details without guessing repository URLs. The hero uses an original code graphic because a personal portrait was not supplied.
+GitHub profile links use codemonk33, and the Sidewatch repository link is verified. Other project dialogs provide details without guessing repository URLs. The hero displays the supplied portrait at `dist/assets/durgesh-tiwari.png`. LinkedIn links use the supplied durgesh-t-b22448455 profile.
 
 ## Deploy elsewhere
 

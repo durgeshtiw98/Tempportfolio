@@ -37,6 +37,8 @@ async function load(url) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   await evaluate('document.fonts.ready.then(() => true)');
+  await evaluate('Promise.all([...document.images].map(image => image.decode().catch(() => {})))');
+  await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 }
 async function screenshot(path) {
   const shot = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
@@ -51,6 +53,9 @@ try {
   assert.equal(await evaluate('document.querySelectorAll(".timeline-item").length'), 4);
   assert.equal(await evaluate('document.querySelectorAll(".project-card:not([hidden])").length'), 4);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.equal(await evaluate('document.querySelector(".hero-photo img").naturalWidth > 0'), true);
+  assert.equal(await evaluate('document.querySelector(".socials a[aria-label=GitHub]").href'), 'https://github.com/codemonk33');
+  assert.equal(await evaluate('document.querySelector(".socials a[aria-label=LinkedIn]").href'), 'https://linkedin.com/in/durgesh-t-b22448455/');
   await screenshot('/tmp/durgesh-desktop.png');
 
   await evaluate('document.querySelector(".theme-toggle").click()');
@@ -71,7 +76,7 @@ try {
     assert.equal(await evaluate('document.getElementById("project-dialog").open'), true);
     assert.equal(await evaluate('document.getElementById("dialog-title").textContent.length > 0'), true);
     assert.equal(await evaluate('document.getElementById("dialog-points").children.length >= 3'), true);
-    assert.equal(await evaluate('getComputedStyle(document.getElementById("dialog-github")).display !== "none"'), ['sidewatch', 'orders'].includes(project));
+    assert.equal(await evaluate('getComputedStyle(document.getElementById("dialog-github")).display !== "none"'), project === 'sidewatch');
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     assert.equal(await evaluate('document.getElementById("project-dialog").open'), false);
@@ -85,7 +90,7 @@ try {
   })`);
   const resume = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Durgesh Tiwari — Résumé</title><style>
   @page{size:A4;margin:15mm 15mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#222;font-size:9pt;line-height:1.45;margin:0}h1{font-size:25pt;margin:0 0 5px}header{text-align:center;padding-bottom:10px;border-bottom:2px solid #bd8a28}header p{font-size:9pt;margin:0}a{color:#222;text-decoration:none}h2{font-size:11pt;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #ccc;padding-bottom:4px;margin:17px 0 9px}h3,h4{font-size:10pt;margin:6px 0 3px}p{margin:4px 0}ul{margin:5px 0 10px;padding-left:15px}li{margin-bottom:4px}.period{float:right;font-size:8pt;color:#555;margin:0}.organization{font-weight:bold;margin:2px 0}.organization span{font-weight:normal;font-size:8pt}.organization span:before{content:' | '}.current-label,.mini-tags,.school-mark{display:none}.timeline-item{break-inside:avoid;margin-bottom:12px}.skills>div{display:inline}.skills h4{display:inline;font-size:9pt}.skills h4:after{content:': '}.skills p{display:inline;font-size:8.5pt}.skills p:after{content:'';display:block;margin:3px}.stack{font-size:8pt;color:#555}article{break-inside:avoid}.education .period{float:none;margin-top:10px}.education h4{margin-top:3px}.grade{font-size:8pt;color:#555}.print-link{font-size:8pt;margin:8px 0;text-align:right}@media print{.print-link{display:none}}
-  </style></head><body><header><h1>Durgesh Tiwari</h1><p><a href="mailto:durgeshse98@gmail.com">durgeshse98@gmail.com</a> | <a href="https://github.com/durgeshtiw98">github.com/durgeshtiw98</a> | <a href="https://linkedin.com/in/durgeshtiw98">linkedin.com/in/durgeshtiw98</a></p></header><p class="print-link"><a href="Durgesh-Tiwari-Resume.pdf">Download PDF</a></p><h2>Summary</h2><p>C++ and Python engineer focused on real-time, concurrent systems. Designed the multithreaded architecture of a C++ engine for XR headsets under an 11 ms frame budget, ran on-device inference across Core ML, CUDA, and CPU, and traced a silent CPU fallback to the hardware layer. Created Sidewatch, a sensor-fusion collision warning simulator with ROS 2 and rosbag replay adapters, and a lock-free pipeline at 255K orders per second. ICPC Regionalist 2020, top 1% of B.E. class.</p><h2>Technical Skills</h2><div class="skills">${resumeData.skills}</div><h2>Experience</h2>${resumeData.experience}<h2>Projects</h2>${resumeData.projects}<h2>Education</h2><div class="education">${resumeData.education}</div><p><strong>Achievement:</strong> ICPC Regionalist 2020 · Top 1% of B.E. class</p></body></html>`;
+  </style></head><body><header><h1>Durgesh Tiwari</h1><p><a href="mailto:durgeshse98@gmail.com">durgeshse98@gmail.com</a> | <a href="https://github.com/codemonk33">github.com/codemonk33</a> | <a href="https://linkedin.com/in/durgesh-t-b22448455/">linkedin.com/in/durgesh-t-b22448455/</a></p></header><p class="print-link"><a href="Durgesh-Tiwari-Resume.pdf">Download PDF</a></p><h2>Summary</h2><p>C++ and Python engineer focused on real-time, concurrent systems. Designed the multithreaded architecture of a C++ engine for XR headsets under an 11 ms frame budget, ran on-device inference across Core ML, CUDA, and CPU, and traced a silent CPU fallback to the hardware layer. Created Sidewatch, a sensor-fusion collision warning simulator with ROS 2 and rosbag replay adapters, and a lock-free pipeline at 255K orders per second. ICPC Regionalist 2020, top 1% of B.E. class.</p><h2>Technical Skills</h2><div class="skills">${resumeData.skills}</div><h2>Experience</h2>${resumeData.experience}<h2>Projects</h2>${resumeData.projects}<h2>Education</h2><div class="education">${resumeData.education}</div><p><strong>Achievement:</strong> ICPC Regionalist 2020 · Top 1% of B.E. class</p></body></html>`;
   await writeFile(new URL('./dist/resume.html', import.meta.url), resume);
   await load(`${origin}/resume.html`);
   const pdf = await cdp('Page.printToPDF', { printBackground: true, preferCSSPageSize: true });
