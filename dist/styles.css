@@ -9,20 +9,18 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{.site-header,.hero-blob,.engineering-card,.hero-buttons,.socials,.project-filters,.contact-actions,.site-footer,.project-footer{display:none}.hero{height:auto;min-height:0;padding:0}.hero-content{max-width:100%;padding:20px 0}.container{max-width:none;padding:0}.panel{box-shadow:none;border-radius:0;padding:25px;border-color:#ddd}.section.paneled{padding:5px 0}body{color:#222;background:white}.project-visual{height:120px}a{color:#222}}
 
-/* Personal portrait, framed to match the reference portfolio. */
+/* The portrait follows the same curved silhouette as the gold foreground. */
 .hero-photo {
   position: absolute;
   z-index: 2;
-  right: 0;
-  bottom: 0;
-  width: 36%;
-  max-width: 650px;
-  max-height: 78%;
-  aspect-ratio: 3 / 4;
+  top: -4%;
+  right: -9%;
+  width: 58%;
+  height: 112%;
   margin: 0;
   overflow: hidden;
-  border-radius: 28px 0 0 28px;
-  box-shadow: -30px 0 70px #1c1a1540;
+  border-radius: 44% 0 0 56% / 54% 0 0 46%;
+  box-shadow: -30px 0 70px #1c1a1526;
   background: var(--bg-2);
 }
 .hero-photo img {
@@ -30,10 +28,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 50%;
+  object-position: 50% 42%;
 }
 @media (max-width: 1100px) {
-  .hero-photo { width: 39%; }
+  .hero-photo { width: 60%; right: -13%; }
 }
 @media (max-width: 800px) {
   .hero-photo {
@@ -41,13 +39,18 @@
     order: 2;
     align-self: center;
     right: auto;
-    bottom: auto;
+    top: auto;
     width: calc(100% - 80px);
+    height: auto;
+    aspect-ratio: 1;
     max-width: 550px;
     max-height: none;
-    margin-top: 25px;
-    border-radius: 24px 24px 0 0;
+    margin: 25px 0 35px;
+    border-radius: 50%;
   }
+}
+@media (max-width: 800px) {
+  .hero-photo img { position: absolute; inset: 0; object-position: 50% 45%; }
 }
 @media (max-width: 580px) {
   .hero-photo { width: calc(100% - 44px); margin-top: 18px; }
