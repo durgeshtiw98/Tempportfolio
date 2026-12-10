@@ -2,46 +2,137 @@
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');
-try { if (localStorage.getItem('durgesh-theme') === 'dark') root.dataset.theme = 'dark'; } catch {}
+try { const saved = localStorage.getItem('durgesh-editorial-theme'); if (saved === 'dark' || saved === 'light') root.dataset.theme = saved; } catch {}
 function updateThemeLabel() {
   themeToggle.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} mode`);
+  document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#000000' : '#ffffff';
 }
 updateThemeLabel();
-themeToggle.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('durgesh-theme', root.dataset.theme); } catch {}
+// Reveal a snapshot of the new theme from the control, without locking scroll.
+const themeMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let themeTransition;
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  try { localStorage.setItem('durgesh-editorial-theme', theme); } catch {}
   updateThemeLabel();
+}
+function finishThemeTransition() {
+  if (!themeTransition) return;
+  const active = themeTransition;
+  themeTransition = null;
+  active.transition?.skipTransition();
+  clearTimeout(active.timer);
+  active.layer?.remove();
+  applyTheme(active.theme);
+  root.classList.remove('theme-transitioning');
+  themeToggle.removeAttribute('aria-busy');
+  themeToggle.removeAttribute('aria-disabled');
+}
+themeToggle.addEventListener('click', event => {
+  if (themeTransition) return;
+  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (themeMotion.matches || document.hidden) { applyTheme(theme); return; }
+  const box = themeToggle.getBoundingClientRect();
+  const x = event.detail ? event.clientX : box.x + box.width / 2;
+  const y = event.detail ? event.clientY : box.y + box.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
+  root.style.setProperty('--theme-x', `${x}px`);
+  root.style.setProperty('--theme-y', `${y}px`);
+  root.style.setProperty('--theme-radius', `${radius}px`);
+  const active = themeTransition = { theme };
+  themeToggle.setAttribute('aria-busy', 'true');
+  themeToggle.setAttribute('aria-disabled', 'true');
+  if (typeof document.startViewTransition === 'function') {
+    root.classList.add('theme-transitioning');
+    try {
+      active.transition = document.startViewTransition(() => applyTheme(theme));
+      active.transition.finished.catch(() => {}).finally(() => {
+        if (themeTransition === active) finishThemeTransition();
+      });
+      active.timer = setTimeout(finishThemeTransition, 2400);
+      return;
+    } catch { root.classList.remove('theme-transitioning'); }
+  }
+  // Older browsers use the same expanding curtain, then uncover the new page.
+  const layer = active.layer = document.createElement('div');
+  layer.className = 'theme-curtain';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.background = theme === 'dark' ? '#000000' : '#ffffff';
+  layer.style.width = layer.style.height = `${radius * 2}px`;
+  document.body.append(layer);
+  active.timer = setTimeout(() => {
+    if (themeTransition !== active) return;
+    applyTheme(theme);
+    layer.classList.add('theme-curtain-finished');
+    active.timer = setTimeout(finishThemeTransition, 250);
+  }, 1100);
 });
+themeMotion.addEventListener('change', () => { if (themeMotion.matches) finishThemeTransition(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) finishThemeTransition(); });
+window.addEventListener('beforeprint', finishThemeTransition);
 
 const header = document.querySelector('.site-header');
 const menuToggle = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.nav-links');
-function closeMenu() {
+const backdrop = document.querySelector('.menu-backdrop');
+function updatePageLock() {
+  const menuOpen = navigation.classList.contains('open');
+  document.body.style.overflow = menuOpen || document.querySelector('dialog[open]') ? 'hidden' : '';
+  document.querySelector('main').inert = menuOpen;
+  document.querySelector('footer').inert = menuOpen;
+  backdrop.hidden = !menuOpen;
+}
+function closeMenu(restoreFocus = false) {
+  if (!navigation.classList.contains('open')) return;
   navigation.classList.remove('open');
   menuToggle.setAttribute('aria-expanded', 'false');
   menuToggle.setAttribute('aria-label', 'Open navigation');
+  menuToggle.querySelector('.menu-word').textContent = 'Menu';
+  menuToggle.querySelector('.menu-sign').textContent = '=';
+  updatePageLock();
+  if (restoreFocus) menuToggle.focus({ preventScroll: true });
 }
 menuToggle.addEventListener('click', () => {
   const isOpen = navigation.classList.toggle('open');
   menuToggle.setAttribute('aria-expanded', String(isOpen));
   menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+  menuToggle.querySelector('.menu-word').textContent = isOpen ? 'Close' : 'Menu';
+  menuToggle.querySelector('.menu-sign').textContent = isOpen ? '×' : '=';
+  updatePageLock();
+  if (isOpen) navigation.querySelector('a').focus({ preventScroll: true });
 });
-navigation.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
-document.addEventListener('click', event => { if (!header.contains(event.target)) closeMenu(); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+header.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+backdrop.addEventListener('click', () => closeMenu(true));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeMenu(true);
+  if (event.key !== 'Tab' || !navigation.classList.contains('open') || document.querySelector('dialog[open]')) return;
+  const focusable = [...header.querySelectorAll('a,button')].filter(element => element.getClientRects().length);
+  const first = focusable[0], last = focusable.at(-1);
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+});
 const navigationLinks = [...document.querySelectorAll('.nav-link')];
-const sections = [...document.querySelectorAll('main > section[id]')];
+const sections = [...document.querySelectorAll('main section[id]')];
 let scrollScheduled = false;
+let observedSection;
 function updateNavigation() {
   header.classList.toggle('scrolled', window.scrollY > 25);
   let current = sections[0].id;
   for (const section of sections) if (section.getBoundingClientRect().top <= 160) current = section.id;
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) current = sections.at(-1).id;
   for (const link of navigationLinks) {
     const active = link.hash === `#${current}`;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
+  if (current !== observedSection) {
+    observedSection = current;
+    root.dataset.section = current;
+    document.dispatchEvent(new Event('portfolio:sectionchange'));
+  }
+  const range = document.documentElement.scrollHeight - window.innerHeight;
+  root.style.setProperty('--page-progress', String(range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0));
   scrollScheduled = false;
 }
 window.addEventListener('scroll', () => {
@@ -130,14 +221,14 @@ document.querySelectorAll('.project-detail').forEach(button => button.addEventLi
   if (project.github) githubLink.href = project.github;
   else githubLink.removeAttribute('href');
   dialog.showModal();
-  document.body.style.overflow = 'hidden';
+  updatePageLock();
 }));
 document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {
   const bounds = dialog.getBoundingClientRect();
   if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
 });
-dialog.addEventListener('close', () => { document.body.style.overflow = ''; });
+dialog.addEventListener('close', updatePageLock);
 
 let toastTimeout;
 function toast(message) {
@@ -151,3 +242,51 @@ document.getElementById('copy-email').addEventListener('click', async () => {
     toast('Email address copied.');
   } catch { toast('Email: durgeshse98@gmail.com'); }
 });
+
+// A small, local command interface for the reference's terminal control.
+const terminal = document.getElementById('terminal-dialog');
+const terminalInput = document.getElementById('terminal-input');
+const terminalLog = document.getElementById('terminal-log');
+document.querySelector('.terminal-toggle').addEventListener('click', () => {
+  closeMenu();
+  terminal.showModal();
+  updatePageLock();
+  terminalInput.focus();
+});
+document.querySelector('.terminal-close').addEventListener('click', () => terminal.close());
+terminal.addEventListener('close', updatePageLock);
+terminal.addEventListener('click', event => {
+  const bounds = terminal.getBoundingClientRect();
+  if (event.target === terminal && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) terminal.close();
+});
+function terminalLine(text) {
+  const line = document.createElement('p');
+  line.textContent = text;
+  terminalLog.append(line);
+  terminalLog.scrollTop = terminalLog.scrollHeight;
+}
+document.getElementById('terminal-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const command = terminalInput.value.trim().toLowerCase().slice(0, 80);
+  terminalInput.value = '';
+  if (!command) return;
+  terminalLine(`durgesh@portfolio:~$ ${command}`);
+  const destinations = { home:'home', works:'projects', projects:'projects', about:'about', journey:'journey', experience:'experience', education:'education', lab:'lab', stack:'stack', contact:'contact' };
+  if (command === 'help') terminalLine('home · works · about · journey · education · lab · stack · contact\nwhoami · theme · clear');
+  else if (command === 'whoami') terminalLine('Durgesh Tiwari. C++ and Python engineer building real-time systems, XR engines, and on-device machine learning.');
+  else if (command === 'theme') themeToggle.click();
+  else if (command === 'clear') terminalLog.replaceChildren();
+  else if (Object.hasOwn(destinations, command)) {
+    const destination = destinations[command];
+    terminal.close();
+    if (location.hash !== `#${destination}`) location.hash = destination;
+    else document.getElementById(destination).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  } else terminalLine(`Unknown command: ${command}. Type help for the available commands.`);
+});
+const utcFormatter = new Intl.DateTimeFormat('en-GB', { timeZone:'UTC', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+function updateClocks() {
+  const text = `${utcFormatter.format(new Date())} UTC`;
+  document.querySelectorAll('[data-utc-clock]').forEach(clock => { clock.textContent = text; });
+}
+updateClocks();
+setInterval(updateClocks, 1000);
