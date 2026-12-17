@@ -24,6 +24,7 @@ function rollDigits(host) {
       const next = document.createElement('span');
       next.textContent = glyph;
       if (old && !reducedMotion.matches) {
+        slot.querySelectorAll('.roll-out').forEach(stale => stale.remove());
         next.className = 'roll-in';
         old.className = 'roll-out';
         old.addEventListener('animationend', () => old.remove(), { once:true });
@@ -544,6 +545,167 @@ window.preloaderDone = (() => {
     if (!entry.isIntersecting) return timeline?.pause();
     if (!started) { started = true; play(0); } else timeline?.resume();
   }).observe(host);
+})();
+
+// "Frame by frame": the knot from scripts/generate-sequence.mjs, rendered live.
+// Scroll turns it with eased inertia, the colour runs along the tube like a
+// lit fuse, the cursor tilts it, and a rolling counter reads out the frame.
+(() => {
+  const story = document.querySelector('.sequence-story');
+  const visual = story?.querySelector('.sequence-visual');
+  if (!story || !visual) return;
+  story.dataset.live = 'true';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'sequence-live';
+  canvas.setAttribute('aria-hidden', 'true');
+  visual.append(canvas);
+  const readout = document.createElement('p');
+  readout.className = 'sequence-frame';
+  readout.setAttribute('aria-hidden', 'true');
+  readout.innerHTML = '<span>Frame</span><span class="sequence-frame-value"></span><span>/ 120</span>';
+  visual.append(readout);
+  const setFrame = rollDigits(readout.querySelector('.sequence-frame-value'));
+  const progressBar = story.querySelector('.sequence-progress span');
+  const ctx = canvas.getContext('2d');
+  const FRAMES = 120, TAU = Math.PI * 2;
+  const along = finePointer.matches ? 120 : 84, around = finePointer.matches ? 10 : 8;
+
+  // Same trefoil-style path and tube as the original frame generator.
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const path = u => { const r = 1.55 + .42 * Math.cos(3 * u); return [r * Math.cos(2 * u), r * Math.sin(2 * u), .65 * Math.sin(3 * u)]; };
+  const vertices = [];
+  for (let i = 0; i < along; i++) {
+    const u = i / along * TAU, c = path(u), t = unit(sub(path(u + .001), c));
+    const n = unit(cross(t, [0, 0, 1])), b = unit(cross(t, n));
+    for (let j = 0; j < around; j++) {
+      const v = j / around * TAU, cv = Math.cos(v) * .28, sv = Math.sin(v) * .28;
+      vertices.push([c[0] + n[0] * cv + b[0] * sv, c[1] + n[1] * cv + b[1] * sv, c[2] + n[2] * cv + b[2] * sv]);
+    }
+  }
+  const faces = [];
+  for (let i = 0; i < along; i++) for (let j = 0; j < around; j++) {
+    const i2 = (i + 1) % along, j2 = (j + 1) % around;
+    faces.push({ v:[i * around + j, i2 * around + j, i2 * around + j2, i * around + j2], u:i / along, z:0, light:0 });
+  }
+  const projected = vertices.map(() => [0, 0, 0, 0, 0]);
+
+  let width = 0, height = 0, ink = '#d7dbd2', accentHue = 25, start = 0, travel = 1, visible = false, frame = 0;
+  const state = { angle:0, target:0, reveal:0, revealTarget:0, tiltX:0, tiltY:0, tx:0, ty:0, progress:0 };
+  function measure() {
+    const box = visual.getBoundingClientRect();
+    const d = Math.min(devicePixelRatio || 1, 2);
+    width = box.width; height = box.height;
+    canvas.width = Math.round(width * d); canvas.height = Math.round(height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ink = getComputedStyle(story).getPropertyValue('--ink').trim() || ink;
+    start = story.getBoundingClientRect().top + scrollY - anchorOffset();
+    travel = Math.max(1, story.offsetHeight - story.querySelector('.sequence-feature').offsetHeight);
+    schedule();
+  }
+  function readScroll() {
+    const p = reducedMotion.matches ? 1 : Math.max(0, Math.min(1, (scrollY - start) / travel));
+    state.progress = p;
+    state.target = p * TAU * 1.15;
+    state.revealTarget = p;
+  }
+  function render() {
+    const { angle, tiltX, tiltY } = state;
+    const a = angle + .3, ca = Math.cos(a), sa = Math.sin(a);
+    const b = -.65 + tiltY, cb = Math.cos(b), sb = Math.sin(b);
+    const cz = Math.cos(tiltX), sz = Math.sin(tiltX);
+    const scale = Math.min(width / 720, height / 460) * 92;
+    for (let k = 0; k < vertices.length; k++) {
+      let [x, y, z] = vertices[k];
+      const rx = x * ca + z * sa, rz = -x * sa + z * ca;
+      const ry = y * cb - rz * sb, rz2 = y * sb + rz * cb;
+      const fx = rx * cz - ry * sz, fy = rx * sz + ry * cz;
+      const s = scale * 6 / (6 - rz2);
+      const out = projected[k];
+      out[0] = width / 2 + fx * s; out[1] = height / 2 + fy * s; out[2] = rz2;
+      out[3] = fx; out[4] = fy;
+    }
+    const light = unit([-.4 + tiltX, -.8 - tiltY, 1]);
+    for (const f of faces) {
+      const p0 = projected[f.v[0]], p1 = projected[f.v[1]], p2 = projected[f.v[2]];
+      f.z = (p0[2] + p1[2] + p2[2] + projected[f.v[3]][2]) / 4;
+      // Flat-shading normal from the rotated (pre-projection) coordinates.
+      const ax = p1[3] - p0[3], ay = p1[4] - p0[4], az = p1[2] - p0[2];
+      const bx = p2[3] - p0[3], by = p2[4] - p0[4], bz = p2[2] - p0[2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      f.light = Math.abs(nx / l * light[0] + ny / l * light[1] + nz / l * light[2]);
+    }
+    faces.sort((m, n) => m.z - n.z);
+    ctx.clearRect(0, 0, width, height);
+    // Soft accent halo grows with the reveal.
+    const halo = ctx.createRadialGradient(width / 2, height * .53, 0, width / 2, height * .53, width * .45);
+    halo.addColorStop(0, `hsla(${accentHue} 95% 53% / ${.06 + state.reveal * .16})`);
+    halo.addColorStop(1, 'hsla(25 95% 53% / 0)');
+    ctx.fillStyle = halo; ctx.fillRect(0, 0, width, height);
+    ctx.lineJoin = 'round';
+    const front = state.reveal * 1.25;
+    for (const f of faces) {
+      // Colour travels along the tube like a fuse; the edge glows brighter.
+      const lit = Math.max(0, Math.min(1, (front - f.u) / .18));
+      const [p0, p1, p2, p3] = f.v.map(index => projected[index]);
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+      if (lit > 0) {
+        const edge = lit < 1 ? (1 - lit) * 22 : 0;
+        const colour = `hsl(${accentHue + 4 * Math.sin(f.u * TAU)} 96% ${22 + f.light * 50 + edge}%)`;
+        ctx.globalAlpha = lit;
+        ctx.fillStyle = colour; ctx.strokeStyle = colour; ctx.lineWidth = .7;
+        ctx.fill(); ctx.stroke();
+      }
+      if (lit < 1) {
+        ctx.globalAlpha = (1 - lit) * (.18 + f.light * .5);
+        ctx.strokeStyle = ink; ctx.lineWidth = .6;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (progressBar) progressBar.style.transform = `scaleX(${state.progress})`;
+  }
+  // The readout samples ~10× a second so each digit has time to roll.
+  let lastReadout = 0;
+  function updateReadout(now, force) {
+    if (!force && now - lastReadout < 110) return;
+    lastReadout = now;
+    setFrame(String(Math.round(state.angle / (TAU * 1.15) * FRAMES)).padStart(3, '0'));
+  }
+  function tick() {
+    frame = 0;
+    if (!visible) return;
+    readScroll();
+    // Ease toward the scroll target so the knot glides on after scrolling stops.
+    const ease = reducedMotion.matches ? 1 : .085;
+    state.angle += (state.target - state.angle) * ease;
+    state.reveal += (state.revealTarget - state.reveal) * ease;
+    state.tiltX += (state.tx - state.tiltX) * .06;
+    state.tiltY += (state.ty - state.tiltY) * .06;
+    render();
+    const moving = Math.abs(state.target - state.angle) > .0005 || Math.abs(state.revealTarget - state.reveal) > .0005
+      || Math.abs(state.tx - state.tiltX) > .0005 || Math.abs(state.ty - state.tiltY) > .0005;
+    updateReadout(performance.now(), !moving);
+    if (moving) schedule();
+  }
+  function schedule() { if (!frame && visible) frame = requestAnimationFrame(tick); }
+  visual.addEventListener('pointermove', event => {
+    if (reducedMotion.matches || !finePointer.matches) return;
+    const box = visual.getBoundingClientRect();
+    state.tx = ((event.clientX - box.left) / box.width - .5) * .35;
+    state.ty = ((event.clientY - box.top) / box.height - .5) * .35;
+    schedule();
+  });
+  visual.addEventListener('pointerleave', () => { state.tx = state.ty = 0; schedule(); });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(visual);
+  new ResizeObserver(measure).observe(visual);
+  new MutationObserver(measure).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  addEventListener('scroll', schedule, { passive:true });
+  addEventListener('load', measure);
+  reducedMotion.addEventListener('change', schedule);
+  measure();
 })();
 
 // The tab title misses you while you are away.

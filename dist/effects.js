@@ -176,6 +176,7 @@
     scheduled = false;
     if (reduced.matches || printing) return;
     revealLabels();
+    if (story.dataset.live) return; // motion.js renders the knot live instead of these frames
     if (dirty) measure();
     if (!visible(feature)) return;
     void loadFrames();
