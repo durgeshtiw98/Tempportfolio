@@ -11,6 +11,28 @@ updateThemeLabel();
 // Reveal a snapshot of the new theme from the control, without locking scroll.
 const themeMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let themeTransition;
+// The new theme washes in as a diagonal sweep of soft, drifting blobs: a
+// linear-gradient front plus six radial blobs, each mask layer sliding from
+// one corner to the other at a slightly different angle.
+const BLOBS = [[24, 30, 70, 3], [30, 38, 63, -2], [22, 46, 54, 3.5], [28, 54, 47, -3], [25, 62, 38, 2], [21, 70, 31, -3.5]];
+function blobPosition(offset, drift, reverse) {
+  const x = offset + drift, y = offset - drift;
+  return reverse ? `${100 - x}% ${100 - y}%` : `${x}% ${y}%`;
+}
+function blobReveal(reverse) {
+  const layers = [
+    { image:`linear-gradient(to ${reverse ? 'top left' : 'bottom right'}, #000 42%, transparent 51%)`, drift:0 },
+    ...BLOBS.map(([size, x, y, drift]) => ({
+      image:`radial-gradient(circle ${size}vmax at ${reverse ? 100 - x : x}% ${reverse ? 100 - y : y}%, #000 0 35%, rgb(0 0 0 / .6) 65%, transparent 100%)`,
+      drift
+    }))
+  ];
+  const base = { maskImage:layers.map(layer => layer.image).join(', '), maskSize:'300% 300%', maskRepeat:'no-repeat' };
+  return root.animate([
+    { ...base, maskPosition:layers.map(layer => blobPosition(78, layer.drift, reverse)).join(', ') },
+    { ...base, maskPosition:layers.map(layer => blobPosition(0, -layer.drift, reverse)).join(', ') }
+  ], { duration:1100, easing:'cubic-bezier(.35,.2,.2,1)', pseudoElement:'::view-transition-new(root)' });
+}
 function applyTheme(theme) {
   root.dataset.theme = theme;
   try { localStorage.setItem('durgesh-editorial-theme', theme); } catch {}
@@ -46,6 +68,7 @@ themeToggle.addEventListener('click', event => {
     root.classList.add('theme-transitioning');
     try {
       active.transition = document.startViewTransition(() => applyTheme(theme));
+      active.transition.ready.then(() => blobReveal(theme === 'dark')).catch(() => {});
       active.transition.finished.catch(() => {}).finally(() => {
         if (themeTransition === active) finishThemeTransition();
       });
@@ -238,9 +261,9 @@ function toast(message) {
 }
 document.getElementById('copy-email').addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText('durgeshse98@gmail.com');
+    await navigator.clipboard.writeText('tiwaridurgesh0904@gmail.com');
     toast('Email address copied.');
-  } catch { toast('Email: durgeshse98@gmail.com'); }
+  } catch { toast('Email: tiwaridurgesh0904@gmail.com'); }
 });
 
 // A small, local command interface for the reference's terminal control.
@@ -280,7 +303,7 @@ document.getElementById('terminal-form').addEventListener('submit', event => {
     const destination = destinations[command];
     terminal.close();
     if (location.hash !== `#${destination}`) location.hash = destination;
-    else document.getElementById(destination).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    else smoothScrollTo(document.getElementById(destination));
   } else terminalLine(`Unknown command: ${command}. Type help for the available commands.`);
 });
 const utcFormatter = new Intl.DateTimeFormat('en-GB', { timeZone:'UTC', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });

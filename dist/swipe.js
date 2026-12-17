@@ -71,8 +71,10 @@
       node.replaceWith(word);
     });
   });
-  document.fonts.ready.then(() => {
-    if (reduced.matches || title.getBoundingClientRect().bottom < 0) return;
+  // motion.js holds the reveal until the preloader curtain starts lifting.
+  if (!reduced.matches) gsap.set(characters, { yPercent:115 });
+  Promise.all([document.fonts.ready, window.preloaderDone]).then(() => {
+    if (reduced.matches || title.getBoundingClientRect().bottom < 0) return gsap.set(characters, { clearProps:'transform' });
     animation = gsap.fromTo(characters, { yPercent:115 }, {
       yPercent:0, duration:.7, stagger:.035, ease:'power3.out',
       onComplete:() => gsap.set(characters, { clearProps:'transform' })

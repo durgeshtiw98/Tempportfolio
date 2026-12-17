@@ -9,14 +9,14 @@ From this directory, run `python3 -m http.server 8000 --directory dist` and visi
 ## Features
 
 - Full-screen navigation, keyboard focus management, and a small local terminal
-- Persistent light/dark themes with a slow circular page reveal and an older-browser curtain fallback
+- Persistent light/dark themes revealed by a sweep of soft drifting blobs, with an older-browser curtain fallback
 - A small asterisk beside the name grows across the page and lifts away as an orange wave
 - Button labels roll upward word by word on hover, matching the reference
 - Complete experience, education, and technical skills
 - Filterable project gallery and accessible project dialogs
 - Email and social links, clipboard copy, and résumé PDF download
 - Reduced-motion support, keyboard navigation, and print styles
-- Native document scrolling with GSAP section reveals
+- Lenis smooth scrolling driven by the GSAP ticker, with GSAP section reveals
 - Cursor-driven perspective tilt and artwork parallax on project cards, with static cards on touch devices and in reduced-motion mode
 - Dock magnification on social links and brief text scrambling on section labels
 - A scroll-controlled render study with 48 local image frames and a monochrome-to-color image mask
@@ -30,13 +30,13 @@ From this directory, run `python3 -m http.server 8000 --directory dist` and visi
 - `dist/cards.js`: project card tilt and artwork parallax
 - `dist/effects.js`: dock, text scrambling, image sequence, and image mask
 - `dist/assets/sequence/`: original render-study frames, regenerated with `node scripts/generate-sequence.mjs`
-- `dist/vendor/`: locally served GSAP 3.15.1 and ScrambleTextPlugin, plus retained Observer/SplitText assets (license notices preserved)
+- `dist/vendor/`: locally served GSAP 3.15.1, ScrambleTextPlugin and Lenis 1.3.4 (MIT, `LICENSE-lenis.txt`), plus retained Observer/SplitText assets (license notices preserved)
 - `dist/resume.html`: printable résumé source
 - `dist/Durgesh-Tiwari-Resume.pdf`: downloadable résumé
 
 GitHub profile links use codemonk33, and the Sidewatch repository link is verified. Other project dialogs provide details without guessing repository URLs. The menu and About section display the supplied portrait at `dist/assets/durgesh-tiwari.png`. LinkedIn links use the supplied durgesh-t-b22448455 profile.
 
-The browser owns wheel, touch, keyboard, and scrollbar movement on one continuous page. A sticky hero supplies the star transition’s scroll range without intercepting input. Theme and text animations respect reduced-motion preferences, including changes made while an animation is running. Heading and portrait reveals run as content enters the viewport. Navigation uses native anchor links and browser history. Reduced-motion preferences disable decorative motion. GSAP is served locally under its [standard license](https://gsap.com/standard-license/); no installation or build is needed.
+Lenis smooths wheel and touch scrolling on one continuous page; it pauses while the menu or a dialog is open, scrollable panels keep native scrolling, and reduced-motion preferences turn it off. A sticky hero supplies the star transition’s scroll range without intercepting input. Theme and text animations respect reduced-motion preferences, including changes made while an animation is running. Heading and portrait reveals run as content enters the viewport. Navigation uses native anchor links and browser history. Reduced-motion preferences disable decorative motion. GSAP is served locally under its [standard license](https://gsap.com/standard-license/); no installation or build is needed.
 
 Project cards adapt [GSAP’s cursor-driven perspective tilt](https://demos.gsap.com/demo/cursor-driven-perspective-tilt/), measuring a stationary outer card while rotating its inner surface. Versioned stylesheet and application script URLs keep cached assets consistent. Page content remains readable if animation scripts fail to load.
 

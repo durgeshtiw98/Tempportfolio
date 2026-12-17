@@ -1,0 +1,15 @@
+.particle-field { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; }
+.scroll-ruler { z-index:41; width:38px; height:62vh; top:19vh; right:1.2%; opacity:.8; mask-image:none; background:repeating-linear-gradient(to bottom,var(--ghost) 0 1px,transparent 1px 9px); background-size:16px 100%; background-position:right; background-repeat:no-repeat; }
+.scroll-ruler span { height:54px; background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px 9px); mask-image:linear-gradient(to bottom,transparent,#000 40%,#000 60%,transparent); }
+.lab-words { padding:70px 0; }
+.lab-words>div { width:max-content; animation:lab-drift 26s linear infinite alternate; will-change:transform; }
+.lab-words>div:nth-child(2) { animation-direction:alternate-reverse; animation-duration:32s; }
+.lab-words>div:nth-child(3) { animation-duration:38s; }
+@keyframes lab-drift { from { transform:translateX(-5%); } to { transform:translateX(-30%); } }
+.particle-signature { height:clamp(150px,25vw,340px); margin-top:-1px; overflow:hidden; }
+.particle-signature canvas { width:100%; height:100%; display:block; }
+@media(max-width:767px) { .scroll-ruler { display:block; width:20px; right:5px; opacity:.55; } .particle-field { opacity:.7; } .lab-words { padding:40px 0; } }
+@media(prefers-reduced-motion:reduce) { .particle-field { display:none; } .lab-words>div { animation:none; } }
+@media print { .particle-field,.particle-signature { display:none; } }
+@media(prefers-reduced-motion:no-preference) { .particle-signature canvas { animation:signature-glow 5s ease-in-out infinite alternate; } }
+@keyframes signature-glow { from { opacity:.72; } to { opacity:1; } }

@@ -1,0 +1,120 @@
+/* Lenis owns smoothing; native CSS smooth-scroll would fight it. */
+html.lenis { scroll-behavior:auto; }
+
+/* Theme switch: the blob mask in app.js replaces the circle reveal. */
+.theme-transitioning::view-transition-new(root) { animation:none; }
+
+/* Particle morph field sits behind page content so text stays readable. */
+.particle-field { z-index:-1; }
+
+/* Preloader: black curtain over white, each with a wavy trailing edge. */
+.is-preloading body { overflow:hidden; }
+.preloader-curtain { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+.preloader-rig { position:absolute; inset:0; will-change:transform; }
+.preloader-fill { position:absolute; inset:0; overflow:hidden; pointer-events:auto; }
+.preloader-content { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; will-change:transform; }
+.preloader-curtain.is-black .preloader-fill { background:#000; color:#fff; }
+.preloader-curtain.is-white .preloader-fill { background:#fff; }
+.preloader-edge { position:absolute; left:0; right:0; top:calc(100% - 1px); width:100%; height:28%; transform:scaleY(0); transform-origin:top; will-change:transform; }
+.preloader-curtain.is-black .preloader-edge { fill:#000; }
+.preloader-curtain.is-white .preloader-edge { fill:#fff; }
+.preloader-name { margin:0; font-size:clamp(40px,8vw,120px); font-weight:700; letter-spacing:-.06em; line-height:1; }
+.preloader-name span { color:var(--accent); }
+.preloader-counter { position:absolute; right:24px; bottom:24px; margin:0; display:flex; align-items:flex-end; gap:8px; color:#ffffff33; }
+.preloader-value { font-size:clamp(72px,12vw,128px); font-weight:500; line-height:.9; font-variant-numeric:tabular-nums; white-space:pre; }
+.preloader-suffix { margin-bottom:.6em; font-size:clamp(18px,2vw,24px); opacity:.5; }
+
+/* Scroll ruler: canvas ticks that swell around progress; hover shows section. */
+.scroll-ruler { right:12px; top:29vh; width:auto; height:42vh; padding:0 12px; opacity:1; background:none; mask-image:none; color:var(--ink); pointer-events:auto; cursor:ns-resize; touch-action:none; }
+.scroll-ruler canvas { display:block; height:100%; margin-left:auto; }
+.scroll-ruler .scroll-ruler-label { position:absolute; left:auto; right:calc(100% + 4px); width:auto; height:auto; mask-image:none; transform:translateY(-50%); padding:6px 10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:11px/1 var(--mono); text-transform:uppercase; letter-spacing:.15em; white-space:nowrap; pointer-events:none; }
+
+/* Kinetic hero letters. */
+.hero-character { transition:color .5s; }
+.hero-character.is-kinetic { color:var(--accent); }
+
+/* Word-mask reveals. */
+.reveal-mask { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.12em; margin-bottom:-.12em; }
+.reveal-word { display:inline-block; }
+
+/* Cursor tooltip pill. */
+.cursor-tooltip { position:fixed; left:0; top:0; z-index:999; pointer-events:none; user-select:none; }
+.cursor-tooltip span { display:block; padding:6px 12px; border:1px solid var(--accent); background:var(--bg); color:var(--accent); font:11px/1 var(--mono); text-transform:uppercase; letter-spacing:.18em; opacity:0; transform:scale(.95); transition:opacity .2s,transform .2s; }
+.cursor-tooltip.is-visible:not(.is-scrolling) span { opacity:1; transform:scale(1); }
+
+/* Scroll hint. */
+.hero { position:relative; }
+.scroll-hint { position:absolute; right:24px; bottom:5vh; display:flex; align-items:center; gap:10px; padding:6px 8px 6px 12px; border:1px dashed var(--line); background:var(--bg); color:var(--ghost); font:11px/1 var(--mono); text-transform:uppercase; letter-spacing:.18em; opacity:0; transition:opacity .6s; }
+.scroll-hint.is-visible { opacity:1; }
+.scroll-hint.is-leaving { opacity:0; }
+.scroll-hint>svg { width:16px; height:16px; animation:hint-bounce 1s infinite; }
+.scroll-hint button { display:grid; place-items:center; width:20px; height:20px; padding:0; border-radius:50%; background:none; color:var(--ghost); }
+.scroll-hint button:hover { color:var(--ink); }
+.scroll-hint button svg { width:12px; height:12px; }
+@keyframes hint-bounce { 0%,100% { transform:translateY(-25%); animation-timing-function:cubic-bezier(.8,0,1,1); } 50% { transform:none; animation-timing-function:cubic-bezier(0,0,.2,1); } }
+
+/* Accent underline grows from the center on hover. */
+.footer-grid a,.footer-meta a,.text-link span,.contact-email { background-image:linear-gradient(var(--accent),var(--accent)); background-position:50% 100%; background-repeat:no-repeat; background-size:0 1px; box-decoration-break:clone; -webkit-box-decoration-break:clone; transition:background-size .3s cubic-bezier(.23,1,.32,1); }
+@media (hover:hover) and (pointer:fine) {
+  .footer-grid a:hover,.footer-meta a:hover,.text-link:hover span,.contact-email:hover { background-size:100% 1px; }
+  .project-detail:hover,.text-link:hover { text-decoration:none; }
+}
+
+/* Theme icon spins and blurs in; terminal caret blinks. */
+.theme-toggle .icon { animation:theme-icon-in .2s cubic-bezier(.23,1,.32,1); }
+@keyframes theme-icon-in { from { opacity:0; filter:blur(2px); transform:rotate(-90deg) scale(.5); } }
+.terminal-caret { animation:caret-blink 1.1s step-end infinite; }
+@keyframes caret-blink { 50% { opacity:0; } }
+
+/* Rolling digits (preloader counter, works counter). */
+.roll-digits { display:inline-flex; }
+.roll-digit { position:relative; display:inline-block; width:.62em; overflow:hidden; text-align:center; }
+.roll-digit>span { display:block; }
+.roll-digit>.roll-in { animation:roll-in .28s cubic-bezier(.76,0,.24,1); }
+.roll-digit>.roll-out { position:absolute; inset:0; animation:roll-out .28s cubic-bezier(.76,0,.24,1) forwards; }
+@keyframes roll-in { from { transform:translateY(100%); } }
+@keyframes roll-out { to { transform:translateY(-100%); } }
+
+/* Scroll ruler section list. */
+.scroll-ruler .scroll-ruler-menu { position:absolute; top:50%; right:calc(100% + 8px); left:auto; width:240px; max-width:70vw; height:auto; padding:8px; transform:translateY(-50%); border:1px solid var(--line); background:color-mix(in srgb,var(--bg) 95%,transparent); backdrop-filter:blur(4px); mask-image:none; cursor:default; }
+.scroll-ruler-menu p { margin:0; padding:4px 12px 8px; color:var(--ghost); font:10px/1 var(--mono); text-transform:uppercase; letter-spacing:.2em; }
+.scroll-ruler-menu button { display:flex; align-items:center; gap:8px; width:100%; padding:8px 12px; background:none; color:var(--muted); font:11px/1.2 var(--mono); text-align:left; text-transform:uppercase; letter-spacing:.15em; transition:color .2s; }
+.scroll-ruler-menu button:hover,.scroll-ruler-menu button.is-active { color:var(--ink); }
+.scroll-ruler-menu i { width:6px; height:6px; flex:none; border-radius:50%; background:var(--accent); opacity:0; transition:opacity .2s; }
+.scroll-ruler-menu .is-active i { opacity:1; }
+
+/* Selected works: pinned stack on desktop. */
+.works-counter { display:none; }
+.works-pin.is-pinned { height:var(--pin-height); }
+.works-pin.is-pinned .projects-grid { position:sticky; top:var(--pin-top); height:var(--card-height); }
+.works-pin.is-pinned .project-card { position:absolute; inset:0; margin:0; background:var(--bg); transform-origin:50% 0; will-change:clip-path,transform; }
+.works-pin.is-pinned .works-counter { position:absolute; z-index:20; right:16px; top:12px; display:flex; align-items:baseline; gap:6px; margin:0; color:var(--ghost); font:12px/1 var(--mono); letter-spacing:.1em; pointer-events:none; }
+.works-current { color:var(--accent); }
+
+/* Stack rows: asterisk masks keep their centred alignment. */
+.stack-rows .reveal-mask.is-mark { vertical-align:middle; }
+
+/* Lab reel. */
+.lab-words.is-reel { position:relative; }
+.lab-words.is-reel>div { width:auto; animation:none; }
+.reel-stage { position:relative; height:1.25em; overflow:hidden; }
+.reel-scene { position:absolute; inset:0; white-space:nowrap; visibility:hidden; }
+.reel-scene.is-active { visibility:visible; }
+.lab-words.is-reel span { color:inherit; margin-right:0; }
+.lab-words.is-reel .reel-word>span { color:var(--accent); margin-right:.15em; }
+.reel-wipe { position:absolute; inset:0; z-index:1; background:var(--accent); transform:scaleX(0); }
+.lab-words.is-reel .reel-dots { display:flex; gap:8px; margin-top:16px; font-size:0; opacity:1; }
+.reel-dots i { width:6px; height:6px; border-radius:50%; background:var(--line); transition:background-color .3s; }
+.reel-dots i.is-active { background:var(--accent); }
+
+/* Particle portrait: the photo dims while the particles draw it. */
+.profile-photo img { transition:opacity .6s,filter .6s; }
+.profile-photo.is-particle img { opacity:.12; filter:grayscale(1); }
+.profile-photo.is-particle:hover img { opacity:1; filter:none; }
+
+@media (max-width:767px) { .scroll-ruler { right:2px; padding:0 4px; } .scroll-hint { display:none; } }
+@media (prefers-reduced-motion:reduce) {
+  .scroll-hint>svg,.terminal-caret,.theme-toggle .icon { animation:none; }
+  .preloader-curtain { display:none; }
+}
+@media print { .preloader-curtain,.cursor-tooltip,.scroll-hint { display:none!important; } }
